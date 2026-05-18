@@ -1,4 +1,4 @@
-import { requireApp, getAdminSupabase } from '@appharbor/sdk'
+import { requireApp, getAdminSupabase } from '@/sdk'
 import { SendForm } from './SendForm'
 
 type Profile = {

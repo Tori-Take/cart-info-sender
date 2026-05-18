@@ -1,6 +1,6 @@
 'use server'
 
-import { requireApp, notify } from '@appharbor/sdk'
+import { requireApp, notify } from '@/sdk'
 import { revalidatePath } from 'next/cache'
 
 /**
