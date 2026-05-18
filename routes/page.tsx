@@ -16,9 +16,8 @@ type SentRow = {
   id:             string
   title:          string
   body:           string
-  scope:          string
-  target_dept_id: string | null
-  target_user_id: string | null
+  department_ids: string[] | null
+  user_ids:       string[] | null
   created_at:     string
 }
 
@@ -43,8 +42,8 @@ export default async function InfoSenderPage({
       .eq('organization_id', ctx.actor.organizationId)
       .order('display_order', { ascending: true }),
     supabase
-      .from('notifications')
-      .select('id, title, body, scope, target_dept_id, target_user_id, created_at')
+      .from('announcements')
+      .select('id, title, body, department_ids, user_ids, created_at')
       .eq('organization_id', ctx.actor.organizationId)
       .eq('source_app_id', 'info-sender')
       .eq('created_by', ctx.actor.id)
@@ -126,8 +125,11 @@ function formatTarget(
   userMap: Map<string, string>,
   deptMap: Map<string, string>,
 ): string {
-  if (n.scope === 'org')                          return '組織全員'
-  if (n.scope === 'dept' && n.target_dept_id)     return `部署: ${deptMap.get(n.target_dept_id) ?? n.target_dept_id}`
-  if (n.scope === 'user' && n.target_user_id)     return `個人: ${userMap.get(n.target_user_id) ?? n.target_user_id}`
-  return n.scope
+  if (n.department_ids && n.department_ids.length > 0) {
+    return `部署: ${n.department_ids.map((id) => deptMap.get(id) ?? id).join(', ')}`
+  }
+  if (n.user_ids && n.user_ids.length > 0) {
+    return `個人: ${n.user_ids.map((id) => userMap.get(id) ?? id).join(', ')}`
+  }
+  return '組織全員'
 }
